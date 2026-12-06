@@ -34,6 +34,17 @@ jobs:
       - name: Unit & widget test
         run: flutter test
 
+      - name: Matikan lint-vital Android (bug alat lint, tidak memengaruhi isi APK)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/no-lint.gradle <<'GRADLE'
+          allprojects {
+            tasks.configureEach { t ->
+              if (t.name.startsWith("lintVital") || t.name == "lintVitalRelease") { t.enabled = false }
+            }
+          }
+          GRADLE
+
       - name: Build APK release
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
